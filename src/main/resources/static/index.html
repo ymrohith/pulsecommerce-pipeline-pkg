@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PulseCommerce — Live Activity</title>
+  <style>
+    :root {
+      --bg:        #0b0f14;
+      --panel:     #121821;
+      --panel-2:   #0e141c;
+      --line:      #1f2a37;
+      --ink:       #e6edf3;
+      --ink-dim:   #7d8da0;
+      --ink-faint: #4a5868;
+      --pulse:     #36e2a4;  /* the one accent — used for "live" + bars */
+      --pulse-dim: #1c5e49;
+      --warn:      #e2b736;
+      --radius:    10px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .data {
+      font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 22px 28px;
+      border-bottom: 1px solid var(--line);
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      font-size: 18px;
+    }
+
+    /* The signature: a pulsing dot that literally beats while data flows. */
+    .pulse-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--pulse);
+      position: relative;
+      box-shadow: 0 0 0 0 var(--pulse);
+      animation: beat 1.8s ease-out infinite;
+    }
+    @keyframes beat {
+      0%   { box-shadow: 0 0 0 0 rgba(54,226,164,0.55); }
+      70%  { box-shadow: 0 0 0 9px rgba(54,226,164,0); }
+      100% { box-shadow: 0 0 0 0 rgba(54,226,164,0); }
+    }
+
+    .status {
+      font-size: 12.5px;
+      color: var(--ink-dim);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .status .label { color: var(--pulse); }
+    .status.warming .label { color: var(--warn); }
+    .status.warming .pulse-dot { background: var(--warn); animation: none; }
+
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 26px 28px 60px;
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 22px;
+    }
+    .col { display: flex; flex-direction: column; gap: 22px; }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .panel h2 {
+      margin: 0;
+      padding: 14px 18px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-dim);
+      border-bottom: 1px solid var(--line);
+      background: var(--panel-2);
+    }
+    .panel .body { padding: 18px; }
+
+    .headline {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      padding: 4px 2px 18px;
+    }
+    .headline .num {
+      font-size: 46px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+    .headline .unit { color: var(--ink-dim); font-size: 13px; }
+
+    /* Traffic bars: the data is the hero, so the chart is plain and precise. */
+    .bars { display: flex; flex-direction: column; gap: 7px; }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 96px 1fr 52px;
+      align-items: center;
+      gap: 12px;
+      font-size: 12.5px;
+    }
+    .bar-row .t { color: var(--ink-faint); }
+    .bar-track {
+      height: 16px;
+      background: var(--panel-2);
+      border-radius: 4px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+    }
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--pulse-dim), var(--pulse));
+      width: 0;
+      transition: width 600ms cubic-bezier(.2,.8,.2,1);
+    }
+    .bar-row .v { text-align: right; color: var(--ink); }
+
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 9px 6px; font-size: 13px; }
+    th {
+      color: var(--ink-faint);
+      font-weight: 500;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--line);
+    }
+    tbody tr + tr td { border-top: 1px solid var(--panel-2); }
+    td .rank { color: var(--ink-faint); width: 18px; display: inline-block; }
+    td.count { text-align: right; color: var(--pulse); }
+
+    .lookup { display: flex; gap: 8px; padding: 0 0 14px; }
+    .lookup input {
+      flex: 1;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      color: var(--ink);
+      padding: 9px 11px;
+      font-size: 13px;
+    }
+    .lookup input:focus { outline: 2px solid var(--pulse-dim); border-color: var(--pulse-dim); }
+    .lookup button {
+      background: var(--pulse);
+      color: #04130d;
+      border: 0;
+      border-radius: 7px;
+      padding: 0 16px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .lookup button:hover { filter: brightness(1.08); }
+
+    .empty { color: var(--ink-faint); font-size: 13px; padding: 8px 2px; }
+
+    footer {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 28px 40px;
+      color: var(--ink-faint);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+    code { color: var(--ink-dim); }
+
+    @media (max-width: 820px) {
+      main { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .pulse-dot { animation: none; }
+      .bar-fill { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="pulse-dot" id="dot"></span>
+      PulseCommerce
+      <span style="color:var(--ink-faint); font-weight:400;">/ live activity</span>
+    </div>
+    <div class="status" id="status">
+      <span class="label">connecting…</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="col">
+      <section class="panel">
+        <h2>Traffic · last 30 min · 5-min windows</h2>
+        <div class="body">
+          <div class="headline">
+            <span class="num data" id="totalEvents">—</span>
+            <span class="unit">events in window</span>
+          </div>
+          <div class="bars" id="trafficBars">
+            <div class="empty">Waiting for events…</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Page views by user</h2>
+        <div class="body">
+          <div class="lookup">
+            <input id="userInput" placeholder="user id, e.g. user-42" />
+            <button id="userBtn">Look up</button>
+          </div>
+          <div class="bars" id="userBars">
+            <div class="empty">Enter a user id to see their page-view windows.</div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="panel">
+        <h2>Trending products · last 30 min</h2>
+        <div class="body">
+          <table>
+            <thead>
+              <tr><th>Product</th><th style="text-align:right;">Interactions</th></tr>
+            </thead>
+            <tbody id="trendingBody">
+              <tr><td colspan="2" class="empty">Waiting for product activity…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    Reads live from Kafka Streams state stores via Interactive Queries —
+    <code>analytics-group</code> consumer group, 5-minute tumbling windows on event time.
+    Polls every 2s.
+  </footer>
+
+  <script>
+    const POLL_MS = 2000;
+    const LOOKBACK = 30;
+
+    const $ = (id) => document.getElementById(id);
+    const fmtTime = (iso) => {
+      const d = new Date(iso);
+      return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    };
+
+    function setStatus(state, text) {
+      const el = $('status');
+      el.className = 'status' + (state === 'warming' ? ' warming' : '');
+      el.innerHTML = '<span class="pulse-dot"></span><span class="label">' + text + '</span>';
+    }
+
+    function renderBars(container, rows, emptyMsg) {
+      if (!rows || rows.length === 0) {
+        container.innerHTML = '<div class="empty">' + emptyMsg + '</div>';
+        return;
+      }
+      const max = Math.max(...rows.map(r => r.count), 1);
+      container.innerHTML = rows.map(r => {
+        const pct = Math.round((r.count / max) * 100);
+        return '<div class="bar-row">' +
+          '<span class="t data">' + fmtTime(r.windowStart) + '</span>' +
+          '<span class="bar-track"><span class="bar-fill" style="width:' + pct + '%"></span></span>' +
+          '<span class="v data">' + r.count + '</span>' +
+        '</div>';
+      }).join('');
+    }
+
+    async function getJSON(url) {
+      const res = await fetch(url);
+      if (res.status === 503) { const e = new Error('warming'); e.warming = true; throw e; }
+      if (!res.ok) throw new Error('http ' + res.status);
+      return res.json();
+    }
+
+    async function refresh() {
+      try {
+        const [traffic, trending] = await Promise.all([
+          getJSON('/api/v1/analytics/traffic?minutes=' + LOOKBACK),
+          getJSON('/api/v1/analytics/trending?minutes=' + LOOKBACK + '&top=10'),
+        ]);
+
+        setStatus('live', 'live');
+
+        // Headline = the most recent window's count.
+        const latest = traffic.length ? traffic[traffic.length - 1].count : 0;
+        $('totalEvents').textContent = latest.toLocaleString();
+        renderBars($('trafficBars'), traffic, 'Waiting for events…');
+
+        const body = $('trendingBody');
+        if (!trending.length) {
+          body.innerHTML = '<tr><td colspan="2" class="empty">Waiting for product activity…</td></tr>';
+        } else {
+          body.innerHTML = trending.map((p, i) =>
+            '<tr><td><span class="rank data">' + (i + 1) + '</span>' + p.productId +
+            '</td><td class="count data">' + p.count + '</td></tr>'
+          ).join('');
+        }
+      } catch (e) {
+        if (e.warming) setStatus('warming', 'warming up…');
+        else setStatus('warming', 'reconnecting…');
+      }
+    }
+
+    async function lookupUser() {
+      const id = $('userInput').value.trim();
+      if (!id) return;
+      try {
+        const rows = await getJSON('/api/v1/analytics/users/' + encodeURIComponent(id) +
+          '/pageviews?minutes=' + LOOKBACK);
+        renderBars($('userBars'), rows, 'No page views for "' + id + '" in the last ' + LOOKBACK + ' min.');
+      } catch (e) {
+        $('userBars').innerHTML = '<div class="empty">' +
+          (e.warming ? 'Analytics still warming up — try again in a moment.' : 'Lookup failed.') +
+          '</div>';
+      }
+    }
+
+    $('userBtn').addEventListener('click', lookupUser);
+    $('userInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') lookupUser(); });
+
+    refresh();
+    setInterval(refresh, POLL_MS);
+  </script>
+</body>
+</html>

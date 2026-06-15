@@ -1,0 +1,48 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: pulsecommerce-pipeline
+
+  kafka:
+    bootstrap-servers: localhost:9092
+
+    # --- Ingestion (producer) ---
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all
+      retries: 3
+      properties:
+        linger.ms: 5
+        enable.idempotence: true
+        max.in.flight.requests.per.connection: 5
+        # No type headers on the wire; the Streams side reads plain JSON.
+        spring.json.add.type.headers: false
+
+    # --- Analytics (Kafka Streams) ---
+    streams:
+      # This application-id IS the analytics consumer group. It reads the topic
+      # independently of the producer in this same app, with its own offsets.
+      application-id: analytics-group
+      properties:
+        auto.offset.reset: earliest
+        commit.interval.ms: 1000
+        num.stream.threads: 1
+        state.dir: /tmp/pulse-kafka-streams
+        default.key.serde: org.apache.kafka.common.serialization.Serdes$StringSerde
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    com.pulsecommerce: INFO
+    org.apache.kafka.streams: WARN

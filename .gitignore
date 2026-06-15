@@ -1,0 +1,23 @@
+target/
+*.class
+*.log
+
+# Kafka Streams local state
+/tmp/pulse-kafka-streams/
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.project
+.classpath
+
+# OS
+.DS_Store
+Thumbs.db
+
+# local scratch
+body.json
